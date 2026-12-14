@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ntl{display:grid;gap:8px;margin-top:10px}.ntr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.ntr span{display:grid}.ntr small{color:var(--mute);font-size:12px}.ntr input[type=time]{width:auto;padding:6px 8px}
 .pkh{grid-column:1/-1;margin:12px 0 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}.pick .pkh:first-child{margin-top:0}@media(min-width:720px){.pk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
 .catq summary{cursor:pointer;list-style:none}.catq summary::-webkit-details-marker{display:none}.catr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.catr small{display:block;color:var(--mute);font-size:12px;margin-top:3px}.catr .btn{flex:none}
+.season{border-color:color-mix(in srgb,var(--sc) 45%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 12%,transparent),transparent 55%),var(--card,rgba(12,17,30,.8))}.skick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sc,var(--cy))}.evb{margin-top:10px;padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);background:color-mix(in srgb,var(--sc) 10%,transparent);font-size:13.5px}.oath{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--sc) 60%,transparent)}.oath .chips{margin-top:8px}.pass{margin-top:14px}.pass .bar{margin:8px 0}.pass .bar i{background:var(--sc)}.ptr{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:6px}.ptr i{height:8px;border-radius:2px;background:rgba(255,255,255,.08)}.ptr i.ok{background:color-mix(in srgb,var(--sc) 55%,transparent)}.ptr i.cl{background:var(--sc)}.ptr i.ch{outline:1px solid #B47CF0}.ptr i.ti{outline:1px solid #FFB703;height:12px;margin-top:-2px}.note{margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{margin:4px 0 6px}.note ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.5}
 @supports(padding:max(0px)){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2453,7 +2454,7 @@ function reward(base,statId,o={}){
   if(p==='eclats')sm+=.10;else if(p==='crit')cc+=.03;else if(p==='morning'&&new Date().getHours()<10)xm+=.10;else if(p==='streak'&&(o.streak||0)>=3)xm+=.10;else if(p==='donjon'&&o.donjon)sm+=.15}
  const combo=o.donjon?1:comboX(UX);if(combo>1&&UX.comboXp)xm+=UX.comboXp/100;xm*=combo;
  if(o.streakMult)xm*=o.streakMult;
- if(S.effects.elixirUntil>Date.now())xm*=1.25;
+ if(S.effects.elixirUntil>Date.now())xm*=1.25;xm*=1+liveXpBonus(statId);
  if(o.surge){xm*=1.25;sm*=1.25}
  if(UX.chaos)xm*=1+(Math.random()*2-1)*UX.chaos/100;
  if(S.recovery)sm*=.8;
@@ -2463,7 +2464,7 @@ function reward(base,statId,o={}){
 function grant(res,meta){
  const ev={lv:[],rankUp:null,extra:[],chest:null};const d=todayRec();ensureWeek();if(meta.k!=='donjon'){loginTick(ev);ctrAdd('q',1);ctrAdd('qs',1,meta.stat);if(meta.critical)ctrAdd('crit',1)}ctrAdd('xp',res.xp);
  d.xp+=res.xp;d.sh+=res.sh;if(meta.k!=='donjon')d.q++;
- S.xp+=res.xp;S.xpTotal+=res.xp;S.shards+=res.sh;
+ S.xp+=res.xp;S.xpTotal+=res.xp;S.shards+=res.sh;liveGain(res.xp);
  const st=statOf(meta.stat);
  if(st&&res.pt){const b=statLevel(st.pts);st.pts+=res.pt;S.sinceLv[st.id]=(S.sinceLv[st.id]||0)+res.pt;const a=statLevel(st.pts);
   if(a>b){ev.extra.push(`${st.ab} passe au niveau ${a}`);const pk=perksOf(st).find(p=>p.l===a);if(pk)ev.extra.push('Compétence passive débloquée : '+pk.t)}}
@@ -2645,6 +2646,7 @@ function banners(){const out=[],now=Date.now(),r=S.rift,a=S.dungeon.active;
 function vQG(){const t=dk(),td=dailiesToday(),dn=td.filter(q=>q.done.includes(t)).length,rk=rankOf(S.level),need=xpReq(S.level),cm=comboMult(),c=S.camps.find(x=>x.id===S.activeCamp&&!x.defeated)||S.camps.find(x=>!x.defeated);
  const pri=S.quests.filter(q=>q.urgent||(q.due&&q.due<=t));const side=(pri.length?pri:S.quests).slice(0,5);const chests=Object.values(S.inv.chests).reduce((a,b)=>a+b,0);
  return `${banners()}
+ ${seasonCard()}
  <section class="card" style="margin-bottom:16px"><div class="char">${avatar(108)}<div>
   <div class="cname"><h1>${esc(S.profile.name)}</h1><span class="bigrank" style="--rk:${rk.c};font-size:30px">${rk.r}</span></div>
   <div class="row" style="gap:12px;margin-top:4px">${S.profile.title?`<span class="ctitle">${esc(S.profile.title)}</span>`:''}<span class="cclass">${esc(className())}</span><span class="sub">Niveau ${S.level} · ${esc(rk.n)}</span></div>
@@ -2796,6 +2798,38 @@ function vParams(){return `<h1 style="margin-bottom:16px">Paramètres</h1>
  <div class="row" style="margin:12px 0"><button class="btn sm" data-a="exp">Copier l'export JSON</button><label class="btn sm">Importer un fichier JSON<input type="file" accept="application/json,.json" id="impf" hidden></label></div>
  <label class="fl"><span>Export / import manuel</span><textarea class="in" id="ioj" rows="4" placeholder="Colle ici un export JSON, puis clique sur Importer le texte"></textarea></label>
  <div class="row"><button class="btn sm" data-a="impt">Importer le texte</button><button class="btn sm v" data-a="demo">Charger les données de démo</button><button class="btn sm d" data-a="reset">Réinitialiser</button></div></section>`}
+
+/* ================= LIVE OPS : saisons, événements, passe, nouveautés =================
+   Le contenu vit dans content/live.json (publié sans toucher au code). LIVE_DEFAULT sert de secours hors ligne. */
+const LIVE_DEFAULT={"schema":1,"version":"1.5.0","flags":{"season":true,"pass":true,"events":true,"oath":true,"notes":true},"notes":[{"v":"1.5.0","date":"2026-12-14","title":"Saison 1 — L'Hiver des Failles","items":["Première saison : 3 mois, un Passe de saison de 30 paliers, des récompenses et 3 titres exclusifs.","Le Serment de saison : choisis l'attribut que tu veux faire grandir cet hiver, il gagne +10 % d'XP.","Des événements limités dans le temps, avec leurs bonus : Trêve du Solstice, Semaine des Langues, Mois du Corps, Sprint final.","Ce panneau de nouveautés s'affiche à chaque mise à jour."]},{"v":"1.4.0","date":"2026-12-14","title":"16 domaines et le Catalogue","items":["16 domaines, 118 quêtes et 19 campagnes au choix à l'inscription.","Catalogue de quêtes en bas de l'onglet Quêtes : ajoute une quête ou lance une campagne en un geste."]},{"v":"1.3.0","date":"2026-12-14","title":"Application installable","items":["Installation sur l'écran d'accueil, synchronisation iPhone + PC, notifications aux heures de ton choix."]}],"seasons":[{"id":"s1","name":"L'Hiver des Failles","num":1,"start":"2026-12-14","end":"2027-03-14","color":"#7DD3FC","tagline":"Le froid fige les Failles. Ce que tu construis cet hiver tiendra toute l'année.","tierXp":1200,"titles":{"10":"Briseur de Givre","20":"Veilleur du Solstice","30":"Légende de l'Hiver des Failles"},"events":[{"id":"solstice","name":"Trêve du Solstice","start":"2026-12-20","end":"2027-01-03","bonus":{"xp":10},"desc":"+10 % d'XP sur tout. Les fêtes ne sont pas une pause, juste un autre rythme."},{"id":"langues","name":"Semaine des Langues","start":"2027-01-18","end":"2027-01-24","bonus":{"stat":"ang","xp":20},"desc":"+20 % d'XP sur l'attribut Langues."},{"id":"corps","name":"Mois du Corps","start":"2027-02-01","end":"2027-02-28","bonus":{"stat":"for","xp":15},"desc":"+15 % d'XP sur l'attribut Physique."},{"id":"sprint","name":"Sprint final","start":"2027-03-01","end":"2027-03-14","bonus":{"xp":10},"desc":"+10 % d'XP sur tout. Termine la saison en force."}]}]};
+let LIVE=LIVE_DEFAULT;
+const vNum=v=>String(v||'0').split('.').map(Number).reduce((a,x)=>a*1000+(x||0),0);
+async function liveLoad(){try{const r=await fetch('content/live.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.schema===1&&Array.isArray(j.seasons)){LIVE=j;if(S){liveCheck();render()}}}catch(e){}}
+const liveFlag=f=>!!(LIVE.flags&&LIVE.flags[f]);
+function liveSeason(k=dk()){return liveFlag('season')?(LIVE.seasons||[]).find(x=>x.start<=k&&k<=x.end)||null:null}
+function liveEvents(k=dk()){const z=liveSeason(k);return liveFlag('events')&&z?(z.events||[]).filter(e=>e.start<=k&&k<=e.end):[]}
+function liveState(){S.live=S.live||{};const L=S.live;L.sp=L.sp||{};L.claimed=L.claimed||{};L.oath=L.oath||{};return L}
+function liveXpBonus(stat){if(!S)return 0;let b=0;for(const e of liveEvents()){const B=e.bonus||{};if(!B.stat||B.stat===stat)b+=(B.xp||0)/100}const z=liveSeason();if(z&&liveFlag('oath')){const o=liveState().oath[z.id];if(o&&o.stat===stat)b+=.10}return b}
+function liveGain(xp){const z=liveSeason();if(!z||!liveFlag('pass')||!(xp>0))return;const L=liveState();L.sp[z.id]=(L.sp[z.id]||0)+xp}
+function passTier(z){const sp=liveState().sp[z.id]||0;return{sp,tier:Math.min(30,Math.floor(sp/z.tierXp)),into:sp%z.tierXp}}
+function tierReward(z,n){const t=z.titles&&z.titles[n];if(t)return{title:t,chest:n===30?'legendaire':'epique',label:`Titre « ${t} » + coffre ${n===30?'légendaire':'épique'}`};
+ if(n%5===0)return{chest:'rare',label:'Coffre rare'};if(n%7===0)return{item:'shield',label:'Bouclier de Stase'};if(n%4===0)return{crystals:2,label:'2 Cristaux'};const sh=100+n*15;return{sh,label:`${sh} Éclats`}}
+function claimTiers(z){const L=liveState(),{tier}=passTier(z),got=[];L.claimed[z.id]=L.claimed[z.id]||0;
+ while(L.claimed[z.id]<tier){const n=++L.claimed[z.id],r=tierReward(z,n);if(r.sh)S.shards+=r.sh;if(r.crystals)S.crystals+=r.crystals;if(r.chest)S.inv.chests[r.chest]=(S.inv.chests[r.chest]||0)+1;if(r.item)S.inv[r.item]=(S.inv[r.item]||0)+1;if(r.title&&!S.owned.titles.includes(r.title))S.owned.titles.push(r.title);got.push(`Palier ${n} : ${r.label}`)}
+ return got}
+function daysLeft(end){return Math.max(0,Math.round((pdk(end)-pdk(dk()))/864e5))}
+function seasonCard(){const z=liveSeason();if(!z)return'';const L=liveState(),P=passTier(z),ev=liveEvents(),o=L.oath[z.id],unc=P.tier-(L.claimed[z.id]||0),next=P.tier<30?tierReward(z,P.tier+1):null;
+ const oath=liveFlag('oath')?(o?`<p class="sub" style="margin-top:8px">${icon('shield')} Serment : <b>${esc(statOf(o.stat)?statOf(o.stat).name:o.stat)}</b> +10 % d'XP${o.goal?` · « ${esc(o.goal)} »`:''}</p>`
+  :`<div class="oath"><b>Prête ton Serment de saison</b><p class="sub">Choisis l'attribut que tu fais grandir cet hiver : il gagne +10 % d'XP jusqu'au ${esc(z.end.split('-').reverse().join('/'))}. Le choix est définitif pour la saison.</p><div class="chips">${S.stats.map(x=>`<button data-a="oath" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div></div>`):'';
+ return `<section class="card season" style="--sc:${z.color};margin-bottom:16px"><div class="ch"><div><span class="skick">Saison ${z.num} · encore ${daysLeft(z.end)} jours</span><h2>${esc(z.name)}</h2></div>${liveFlag('notes')?`<button class="btn sm gh sp" data-a="notes">Nouveautés</button>`:''}</div>
+ <p class="sub">${esc(z.tagline)}</p>
+ ${ev.map(e=>`<div class="evb"><b>${esc(e.name)}</b> jusqu'au ${esc(e.end.split('-').reverse().slice(0,2).join('/'))} — ${esc(e.desc)}</div>`).join('')}
+ ${oath}
+ ${liveFlag('pass')?`<div class="pass"><div class="row" style="justify-content:space-between"><b>Passe de saison · palier ${P.tier}/30</b><span class="sub">${P.tier<30?`${fmt(P.into)} / ${fmt(z.tierXp)} XP`:'Terminé'}</span></div><div class="bar xs"><i style="--w:${P.tier<30?P.into/z.tierXp*100:100}%"></i></div>
+ <div class="ptr">${Array.from({length:30},(_,i)=>{const n=i+1,r=tierReward(z,n),cl=n<=(L.claimed[z.id]||0),ok=n<=P.tier;return `<i class="${cl?'cl':ok?'ok':''}${r.title?' ti':r.chest?' ch':''}" title="Palier ${n} : ${esc(r.label)}"></i>`}).join('')}</div>
+ <div class="row" style="margin-top:10px;justify-content:space-between">${next?`<span class="sub">Prochain : ${esc(next.label)}</span>`:'<span class="sub">Toutes les récompenses sont à toi.</span>'}${unc>0?`<button class="btn sm p" data-a="passclaim">Récupérer ${unc} palier${unc>1?'s':''}</button>`:''}</div></div>`:''}</section>`}
+function notesModal(){const N=(LIVE.notes||[]).slice(0,4);modal(`<h2>Nouveautés</h2>${N.map(n=>`<div class="note"><span class="skick">Version ${esc(n.v)} · ${esc(n.date.split('-').reverse().join('/'))}</span><h3>${esc(n.title)}</h3><ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<div class="mact"><button class="btn p" data-a="mclose">Compris</button></div>`)}
+function liveCheck(){if(!S||U.ob)return;const L=liveState();if(liveFlag('notes')&&vNum(LIVE.version)>vNum(L.seenV)){const first=!L.seenV;L.seenV=LIVE.version;save();if(!first||true)setTimeout(notesModal,600)}}
 
 /* ================= CATALOGUE DE QUÊTES ================= */
 function catalogCard(){const keys=Object.keys(PACKS).filter(k=>PACKS[k].q);const k=U.catK&&PACKS[U.catK]?U.catK:keys[0],P=PACKS[k],have=new Set(S.dailies.map(d=>d.title));
@@ -3079,6 +3113,9 @@ document.addEventListener('click',e=>{
   case'avdel':S.profile.avatar=null;save();render();break;
   case'psave':{const n=$('#pname').value.trim();if(n){S.profile.name=n;save();render();toast('[SYSTÈME] Pseudo mis à jour.')}break}
   case'stsave':$$('[data-st]').forEach(i=>{const s=statOf(i.dataset.st);const v=i.value.trim();if(s&&(v||i.dataset.f==='desc'))s[i.dataset.f]=i.dataset.f==='ab'?v.toUpperCase():v});save();render();toast('[SYSTÈME] Attributs mis à jour.',{tone:'em'});break;
+  case'notes':notesModal();break;
+  case'oath':{const z=liveSeason();if(!z)break;const st=statOf(id);confirmBox(`Prêter Serment sur ${st?st.name:id} pour toute la saison « ${z.name} » ?`,'Prêter Serment',()=>{liveState().oath[z.id]={stat:id,at:Date.now()};save();render();toast('[SYSTÈME] Serment prêté. Cet hiver, '+(st?st.name:id)+' gagne +10 % d\'XP.',{tone:'vi'})},false)}break;
+  case'passclaim':{const z=liveSeason();if(!z)break;const got=claimTiers(z);if(got.length){save();render();play('level');celebrate(`<div class="cbox cy" role="dialog" aria-modal="true" aria-label="Passe de saison"><div class="ckick" style="color:var(--cy)">[SYSTÈME] PASSE DE SAISON</div><div class="gains">${got.map(g=>`<div><span>Récompense</span><b>${esc(g)}</b></div>`).join('')}</div><button class="btn p" data-a="cclose">Continuer</button></div>`)}}break;
   case'catopen':e.preventDefault();U.catOpen=!U.catOpen;render();break;
   case'catk':U.catK=id;U.catOpen=true;render();break;
   case'catadd':{const[k,i]=id.split(':');const q=PACKS[k]&&PACKS[k].q[+i];if(q&&!S.dailies.some(d=>d.title===q.title)){S.dailies.push(mkDaily(q,dk()));save();render();toast('[SYSTÈME] Quête ajoutée : '+q.title,{tone:'em'})}break}
@@ -3101,9 +3138,9 @@ function tick(){if(!S)return;if(S.lastDay!==dk()){const rep=rollDays();render();
  if(S.settings.trans&&Date.now()>=TR_NEXT){if(!document.hidden&&$('#modal').hidden&&$('#celeb').hidden&&!U.ob){transmit();if(U.view==='analyse')render()}TR_NEXT=Date.now()+S.settings.trans*6e4}}
 function morningReport(rep){const lines=[];if(rep.hp)lines.push(`<div><span>Quêtes critiques manquées</span><b style="color:var(--cr)">-${rep.hp} PV</b></div>`);if(rep.broken.length)lines.push(`<div><span>Séries brisées</span><b style="color:var(--cr)">${rep.broken.length}</b></div>`);if(rep.heal)lines.push(`<div><span>Le monstre de l'Arène se régénère</span><b style="color:var(--cr)">+${fmt(rep.heal)} PV</b></div>`);lines.push(`<div><span>Mana</span><b>Rechargé</b></div>`);
  celebrate(`<div class="cbox red" role="dialog" aria-modal="true" aria-label="Rapport du matin"><div class="ckick" style="color:#FF8FAB">[SYSTÈME] RAPPORT DE PÉNALITÉ</div><p class="sub" style="margin-top:10px">${rep.missed.length?esc(rep.missed.slice(0,3).join(' · ')):'Des séries ont été interrompues.'}</p><div class="gains">${lines.join('')}</div>${S.recovery?'<p class="sub">PV à zéro : Mode Récupération activé. Valide 3 quêtes pour le lever.</p>':''}<button class="btn" data-a="cclose">Compris</button></div>`)}
-function boot(){if(!S){if(!window.claude||typeof window.claude.use!=='function')onboard();else{setTimeout(()=>{if(!S)onboard()},1600)}}
+function boot(){if(!S){if(window.SBX&&SBX.enabled){const go=()=>setTimeout(()=>{if(!S&&!U.ob)onboard()},1800);SBX.whenUser().then(go);window.addEventListener('sbx-later',()=>{if(!S&&!U.ob)onboard()},{once:true})}else if(!window.claude||typeof window.claude.use!=='function')onboard();else{setTimeout(()=>{if(!S)onboard()},1600)}}
  else{const rep=rollDays();setView();if(rep&&(rep.hp||rep.broken.length))morningReport(rep)}
- initDb();setInterval(tick,1000);
+ initDb();liveLoad();setTimeout(liveCheck,1200);setInterval(tick,1000);
  document.addEventListener('pointerdown',()=>{if(S&&S.settings.music&&!MU.iv)musicSync()},true)}
 boot();
 }

@@ -39,7 +39,7 @@
   const vals=()=>[d.querySelector('#sbe').value.trim(),d.querySelector('#sbp').value];
   d.querySelector('#sbin').onclick=async()=>{const[e,p]=vals();er('Connexion…');const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)er(trad(error.message))};
   d.querySelector('#sbup').onclick=async()=>{const[e,p]=vals();if(p.length<8)return er('Mot de passe : 8 caractères minimum.');er('Création du compte…');const{data,error}=await sb.auth.signUp({email:e,password:p});if(error)return er(trad(error.message));if(!data.session)er('Compte créé. Confirme l’email reçu, puis connecte-toi.')};
-  d.querySelector('#sbla').onclick=()=>d.remove();
+  d.querySelector('#sbla').onclick=()=>{d.remove();window.dispatchEvent(new Event('sbx-later'))};
  }
  function trad(m){if(/Invalid login/i.test(m))return'Email ou mot de passe incorrect.';if(/already registered/i.test(m))return'Ce compte existe déjà : connecte-toi.';if(/Email not confirmed/i.test(m))return'Confirme d’abord l’email reçu.';return m}
  SBX.showLogin=loginUI;
