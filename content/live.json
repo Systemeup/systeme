@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "1.6.0",
+ "version": "1.7.0",
  "flags": {
   "season": true,
   "pass": true,
@@ -9,6 +9,19 @@
   "notes": true
  },
  "notes": [
+  {
+   "v": "1.7.0",
+   "date": "2026-12-15",
+   "title": "L'Atelier, refait de fond en comble",
+   "items": [
+    "Chaque recette affiche ses ingrédients en vert ou en rouge (ce que tu as / ce qu'il faut), combien de fois tu peux la fabriquer, et ce qui te manque.",
+    "Filtre « Fabricable maintenant » et bouton ×N pour fabriquer en série.",
+    "Fiche de chaque métier consultable avant de l'apprendre : toutes ses recettes par grade et ses synergies.",
+    "Ressources : touche-en une pour savoir où la trouver (quêtes, monstres, combats spatiaux, ateliers de bord) et dans quelles recettes elle sert.",
+    "Progression des métiers visible : fabrications restantes avant Compagnon, chemin vers Maître.",
+    "Commande du jour : une recette demandée chaque jour, +150 Éclats et +300 XP de saison."
+   ]
+  },
   {
    "v": "1.6.0",
    "date": "2026-12-14",
