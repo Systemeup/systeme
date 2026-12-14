@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "1.5.1",
+ "version": "1.6.0",
  "flags": {
   "season": true,
   "pass": true,
@@ -9,6 +9,17 @@
   "notes": true
  },
  "notes": [
+  {
+   "v": "1.6.0",
+   "date": "2026-12-14",
+   "title": "Escouade : tes amis dans le Système",
+   "items": [
+    "Nouvel onglet Amis : ton code ami à 6 caractères, les demandes à accepter ou refuser.",
+    "Fiche de chaque ami : son héros équipé, son niveau, son titre, ses quêtes du jour, son XP de la semaine, son palier de saison et sa série.",
+    "Classement de la semaine entre amis, remis à zéro chaque jour sur 7 jours glissants.",
+    "Vie privée : tes amis ne voient que ta fiche, jamais le détail de tes quêtes."
+   ]
+  },
   {
    "v": "1.5.1",
    "date": "2026-12-14",

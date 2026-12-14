@@ -62,6 +62,25 @@
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
     return()=>{}}}};
 
+
+ /* ---------- amis ---------- */
+ const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const mkCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODE_CH[b%CODE_CH.length]).join('');
+ SBX.social={
+  _me:null,
+  async me(){if(!SBX.user)return null;if(this._me)return this._me;const{data,error}=await sb.from('profiles').select('code,name').eq('user_id',SBX.user.id).maybeSingle();if(error)throw error;this._me=data;return data},
+  async publish(name,card){if(!SBX.user)return;let me=await this.me().catch(()=>null);
+   if(!me){for(let i=0;i<4;i++){const code=mkCode();const{error}=await sb.from('profiles').insert({user_id:SBX.user.id,code,name,card});if(!error){this._me={code,name};return}if(!/duplicate|unique/i.test(error.message))throw error}return}
+   const{error}=await sb.from('profiles').update({name,card,updated_at:new Date().toISOString()}).eq('user_id',SBX.user.id);if(error)throw error;me.name=name},
+  async add(code){const{data,error}=await sb.rpc('add_friend',{friend_code:code});if(error)throw new Error(error.message.replace(/^.*?: /,''));return data},
+  async requests(){const{data,error}=await sb.rpc('friend_requests');if(error)throw error;return data||[]},
+  async accept(id){const{error}=await sb.from('friendships').update({status:'accepted'}).eq('id',id);if(error)throw error},
+  async remove(id){const{error}=await sb.from('friendships').delete().eq('id',id);if(error)throw error},
+  async friends(){const uid=SBX.user.id;const{data:fr,error}=await sb.from('friendships').select('id,requester,addressee').eq('status','accepted');if(error)throw error;
+   const ids=(fr||[]).map(f=>f.requester===uid?f.addressee:f.requester);if(!ids.length)return[];
+   const{data:ps,error:e2}=await sb.from('profiles').select('user_id,name,card,updated_at').in('user_id',ids);if(e2)throw e2;
+   return(ps||[]).map(p=>({...p,fid:(fr.find(f=>f.requester===p.user_id||f.addressee===p.user_id)||{}).id}))}
+ };
  /* ---------- notifications push ---------- */
  const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from(r,c=>c.charCodeAt(0))};
  SBX.pushState=async()=>{
