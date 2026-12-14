@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "1.7.0",
+ "version": "1.8.0",
  "flags": {
   "season": true,
   "pass": true,
@@ -9,6 +9,16 @@
   "notes": true
  },
  "notes": [
+  {
+   "v": "1.8.0",
+   "date": "2026-12-15",
+   "title": "Récap de la semaine et difficulté adaptative",
+   "items": [
+    "Chaque lundi, ton récap de la semaine s'ouvre : XP et évolution, quêtes tenues, meilleur jour, attribut le plus travaillé, palier de saison.",
+    "Ajustements suggérés : une quête souvent ratée propose de s'alléger (moins de jours ou un rang en dessous), une quête toujours réussie propose de monter d'un rang. Rien ne change sans ton accord.",
+    "Le récap reste accessible à tout moment depuis l'onglet Analyse."
+   ]
+  },
   {
    "v": "1.7.0",
    "date": "2026-12-15",
