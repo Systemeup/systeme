@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "1.8.0",
+ "version": "1.8.1",
  "flags": {
   "season": true,
   "pass": true,
@@ -9,6 +9,17 @@
   "notes": true
  },
  "notes": [
+  {
+   "v": "1.8.1",
+   "date": "2026-12-17",
+   "title": "Plus de choix d'apparence",
+   "items": [
+    "Nouveau réglage Visage : Marqué ou Doux (cils, lèvres, joues rosées).",
+    "14 coiffures, dont 9 nouvelles : carré, queue haute, chignon, tresse, couettes, boucles, longs ondulés, frange longue, rasé.",
+    "14 teints (dont 3 fantaisie), 15 couleurs de cheveux et 10 couleurs d'yeux.",
+    "Correctif : les pastilles de couleur de l'apparence s'affichent de nouveau correctement."
+   ]
+  },
   {
    "v": "1.8.0",
    "date": "2026-12-15",
